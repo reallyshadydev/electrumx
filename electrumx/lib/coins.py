@@ -209,4 +209,43 @@ class BitcoinSVRegtest(BitcoinSVTestnet):
     GENESIS_ACTIVATION = 10_000
 
 
+class TrumpowDaemon(Coin):
+    """Daemon configuration for Trumpow"""
+    RPC_PORT = 33884
+
+class Trumpow(Coin):
+    NAME = "Trumpow"
+    SHORTNAME = "TRMP"
+    NET = "mainnet"
+    GENESIS_HASH = "e81c430d51410470bcefcd8ecd4661bde27fb2ef14df54d48fb6c2cdaa0c1fde"
+    P2PKH_VERBYTE = bytes([65])  # 'T' addresses
+    P2SH_VERBYTES = [bytes([28])]  # 'D' scripts  
+    WIF_BYTE = bytes([151])  # WIF for private keys
+    AUX_POW_START_HEIGHT = 60000
+    AUX_POW_CHAIN_ID = 168
+    RPC_PORT = 33884
+    SESSIONCLS = ElectrumX
+    PEERS = []
+    
+    # Required attributes for ElectrumX
+    CHAIN_SIZE = 50_000_000  # Estimated 
+    CHAIN_SIZE_HEIGHT = 25000  # Estimated current height
+    AVG_BLOCK_SIZE = 10_000  # Estimated average block size
+    
+    # Block timing
+    BLOCK_TIME = 60  # seconds
+    
+    @classmethod
+    def block_reward(cls, height):
+        """Return block reward in satoshis for given height"""
+        satoshis = 100000000  # 1 TRMP = 100,000,000 satoshis
+        halving_interval = 150000
+        base_reward = 1000000  # Initial reward: 1,000,000 TRMP
+        halvings = height // halving_interval
+        
+        if halvings >= 7:
+            return 10000 * satoshis  # After 1,050,000 blocks: 10,000 TRMP
+        
+        return (base_reward >> halvings) * satoshis
+
 Bitcoin = BitcoinSV
